@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador x Agora, cidade</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Gerador de reels da rubrica de voluntariado internacional da Agora Aveiro.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23CB2A34%27/%3E%3Cpath d=%27M11 8v16l13-8z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<style>
+:root{--red:#CB2A34;--lab:#CB2A34;--ink:#2C2E31;--bg:#ffffff;--soft:#f3f3f4;--line:#dcdcde;--mute:#5a5d61;--ok:#1d6b3a;--warn:#6b4700;--warnbg:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--lab:#F2707A;--ink:#f2f2f3;--bg:#1d1e20;--soft:#2a2c2f;--line:#3d4045;--mute:#a9adb3;--ok:#7bd69b;--warn:#f3d38a;--warnbg:#3a3118}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "AgoraText","Avenir Next","Segoe UI",system-ui,sans-serif}
+h1,h2,.b,legend{font-family:"AgoraBlack","Avenir","Arial Black",system-ui,sans-serif;font-weight:900;margin:0}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 56px}
+button{font:inherit;cursor:pointer}
+button[disabled]{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--lab);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top .tag{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--lab)}
+.top h1{font-size:44px;line-height:1.05;margin-top:4px}
+.top h1 i{font-style:normal;color:var(--red)}
+.top p{max-width:64ch;color:var(--mute);margin:10px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;padding:12px 14px;background:var(--soft);border-radius:8px}
+.tools p{flex:1 1 260px;margin:0;font-size:15px}
+.tools button{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:9px 13px;min-height:42px;font-size:15px}
+</style>
+<header class="top">
+  <div class="tag b">Voluntariado internacional</div>
+  <h1>Agora<i>,</i> gera.</h1>
+  <p>Preenche a ficha da oportunidade, junta três fotos da cidade e gera o reel de 21 segundos com a imagem da Agora. Só mudam os dados e as fotos. O resto é sempre igual.</p>
+  <div class="tools">
+    <p id="aviso-exemplo">Está carregado o exemplo de Viena. Para outra oportunidade, troca os dados e as três fotos.</p>
+    <button type="button" id="zero">Começar do zero</button>
+    <button type="button" id="repor">Repor exemplo</button>
+    <button type="button" id="abrir">Abrir ficha</button>
+    <input type="file" id="abrir-ficheiro" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<style>
+.letras{border:2px solid var(--lab);border-radius:8px;padding:14px 16px;margin-top:18px}
+.letras[hidden]{display:none}
+.letras h2{font-size:18px}
+.letras ol{margin:8px 0 0;padding-left:22px}
+.letras li{margin:8px 0}
+.letras a{color:var(--lab)}
+.letras input{font:inherit;font-size:14px;max-width:100%}
+.letras p{margin:8px 0 0;color:var(--mute);font-size:14.5px}
+</style>
+<section class="letras" id="letras" hidden>
+  <h2>Falta a letra Avenir neste navegador</h2>
+  <ol>
+    <li>Descarrega da Drive da Agora os dois ficheiros da letra: <a href="https://drive.google.com/file/d/1hpgcj0vyqJPCNzfLc-LjLHXZOUGjjV2g/view" target="_blank" rel="noopener">AvenirLTStd-Black.otf</a> e <a href="https://drive.google.com/file/d/10kPRDToAqZVKBCPpRWdCmukjHD_jPRh2/view" target="_blank" rel="noopener">AvenirNextLTPro-Regular.otf</a>.</li>
+    <li>Escolhe os dois aqui, de uma vez: <input type="file" id="letras-ficheiros" accept=".otf,.ttf" multiple aria-label="Ficheiros da letra Avenir"></li>
+  </ol>
+  <p id="letras-estado" role="status">Só é preciso uma vez em cada computador. Os ficheiros ficam guardados só neste navegador e não são enviados para lado nenhum.</p>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,30vw,300px);gap:28px;margin-top:24px;align-items:start}
+.view{position:sticky;top:14px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.view{position:static;order:-1;max-width:260px;margin:0 auto}}
+form{display:flex;flex-direction:column;gap:16px;min-width:0}
+fieldset.step{border:1px solid var(--line);border-radius:8px;padding:10px 16px 16px;margin:0;min-width:0}
+fieldset.step legend{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--lab);padding:0 6px}
+.f{display:block;margin-top:10px;min-width:0}
+.f>span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.f input[type=text],.f textarea{width:100%;font:inherit;font-size:17px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.f textarea{resize:vertical;line-height:1.4;display:block}
+.f input[type=file]{width:100%;font:inherit;font-size:14px;color:var(--mute)}
+.f input[type=range]{width:100%;accent-color:var(--red);margin:10px 0 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:760px){.row{grid-template-columns:1fr}}
+small.h{display:block;color:var(--mute);font-size:13.5px;margin-top:6px}
+.ph{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.ph .pht{font-size:15px}
+.fix{color:var(--mute);font-size:14px;margin:0}
+</style>
+<style>
+.phone{position:relative;width:min(100%,max(150px,calc((100vh - 210px)*0.5625)));margin:0 auto;aspect-ratio:9/16;background:#2C2E31;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.phone canvas,.phone video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.phone video[hidden],.phone canvas[hidden]{display:none}
+.view small{display:block;color:var(--mute);margin-top:8px;text-align:center;font-size:13.5px}
+.cenas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.cenas button{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 2px;font-size:12.5px;min-height:40px;line-height:1.2}
+.cenas button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.play{width:100%;margin-top:6px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px;min-height:42px;font-size:14px}
+</style>
+<style>
+.avisos{border-radius:8px;background:var(--warnbg);color:var(--warn);padding:12px 14px;margin:0 0 14px}
+.avisos[hidden]{display:none}
+.avisos .b{font-size:13px;letter-spacing:1.5px;text-transform:uppercase}
+.avisos ul{margin:6px 0 0;padding-left:20px}
+.avisos li{margin:3px 0}
+.lembra{color:var(--mute);font-size:14.5px;margin:0 0 14px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.go{background:var(--red);color:#fff;border:0;border-radius:6px;padding:16px 22px;font-size:18px;min-height:56px}
+.sec{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:12px 16px;min-height:48px;font-size:15px}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+#estado{min-height:1.5em;margin:10px 0 0}
+#estado.ok{color:var(--ok)} #estado.err{color:var(--lab)}
+.save{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:14px 20px;font-size:17px;min-height:52px;margin-top:12px}
+.save[hidden]{display:none}
+</style>
+<section class="grid">
+  <form id="ficha" autocomplete="off">
+    <fieldset class="step" data-t="3.3">
+      <legend>1. Destino</legend>
+      <div class="row">
+        <label class="f"><span>Cidade</span><input type="text" id="cidade" value="Viena" maxlength="24"></label>
+        <label class="f"><span>País</span><input type="text" id="pais" value="Áustria" maxlength="28"></label>
+      </div>
+      <label class="f" data-t="6.9"><span>Coordenadas da cidade (opcional)</span><input type="text" id="coords" value="48.2082, 16.3738" maxlength="40" inputmode="text"></label>
+      <small class="h">No Google Maps, clica com o botão direito em cima da cidade e copia os dois números. Servem para calcular a distância a Aveiro.</small>
+    </fieldset>
+
+    <fieldset class="step" data-t="6.9">
+      <legend>2. Quando</legend>
+      <div class="row">
+        <label class="f"><span>Duração</span><input type="text" id="duracao" value="6 meses" maxlength="16"></label>
+        <label class="f"><span>Datas, em curto</span><input type="text" id="datas" value="1 MAI A 31 OUT 2027" maxlength="30"></label>
+      </div>
+      <small class="h">Duração com número e unidade, por exemplo 6 meses. As datas ficam em maiúsculas.</small>
+    </fieldset>
+
+    <fieldset class="step" data-t="10.9">
+      <legend>3. O que vais fazer</legend>
+      <label class="f"><span>Título, até 2 linhas</span><textarea id="titulo" rows="2" maxlength="60">Trabalhar
+numa ONG</textarea></label>
+      <label class="f"><span>Pontos, um por linha, até 2</span><textarea id="pontos" rows="2" maxlength="90">Apoio a projetos e eventos
+Inclusão e participação</textarea></label>
+    </fieldset>
+
+    <fieldset class="step" data-t="10.9">
+      <legend>4. Para quem</legend>
+      <label class="f"><span>Idades</span><input type="text" id="idades" value="18 a 30 anos" maxlength="20"></label>
+      <label class="f"><span>Frase, até 2 linhas (opcional)</span><textarea id="frase" rows="2" maxlength="90">Pensado para jovens com deficiência
+ou doença crónica</textarea></label>
+    </fieldset>
+
+    <fieldset class="step" data-t="14.6">
+      <legend>5. Incluído</legend>
+      <label class="f"><span>Lista, uma por linha, até 5</span><textarea id="incluido" rows="5" maxlength="120">Viagem
+Alojamento
+Alimentação
+Pocket money
+Seguro</textarea></label>
+      <label class="f"><span>Programa</span><input type="text" id="programa" value="Corpo Europeu de Solidariedade" maxlength="44"></label>
+    </fieldset>
+
+    <fieldset class="step" data-t="18.2">
+      <legend>6. Candidatura</legend>
+      <label class="f"><span>Prazo</span><input type="text" id="prazo" value="6 de janeiro" maxlength="22"></label>
+      <small class="h">Aparece por baixo de Candidaturas até.</small>
+    </fieldset>
+
+    <fieldset class="step" data-t="3.3">
+      <legend>7. Fotos</legend>
+      <small class="h">Três fotos verticais da cidade, de preferência com 1080 x 1920 ou mais. A parte de cima escurece para o texto se ler. Usa só fotos nossas ou com licença livre e escreve sempre o crédito. As fotos não saem do teu computador.</small>
+      <div class="ph" data-t="3.3">
+        <div class="b pht">Foto 1, abertura com o nome da cidade</div>
+        <label class="f"><span>Ficheiro</span><input type="file" id="foto1" accept="image/*"></label>
+        <small class="h" id="fi1">A carregar o exemplo.</small>
+        <div class="row">
+          <label class="f"><span>Crédito (autor e origem)</span><input type="text" id="cred1" value="zwoc228 / Unsplash" maxlength="60"></label>
+          <label class="f"><span id="pl1">Enquadramento</span><input type="range" id="pos1" min="0" max="100" value="25"></label>
+        </div>
+      </div>
+      <div class="ph" data-t="6.9">
+        <div class="b pht">Foto 2, duração e datas</div>
+        <label class="f"><span>Ficheiro</span><input type="file" id="foto2" accept="image/*"></label>
+        <small class="h" id="fi2">A carregar o exemplo.</small>
+        <div class="row">
+          <label class="f"><span>Crédito (autor e origem)</span><input type="text" id="cred2" value="christina_kozak / Unsplash" maxlength="60"></label>
+          <label class="f"><span id="pl2">Enquadramento</span><input type="range" id="pos2" min="0" max="100" value="0"></label>
+        </div>
+      </div>
+      <div class="ph" data-t="14.6">
+        <div class="b pht">Foto 3, o que está incluído</div>
+        <label class="f"><span>Ficheiro</span><input type="file" id="foto3" accept="image/*"></label>
+        <small class="h" id="fi3">A carregar o exemplo.</small>
+        <div class="row">
+          <label class="f"><span>Crédito (autor e origem)</span><input type="text" id="cred3" value="koryunhills / Unsplash" maxlength="60"></label>
+          <label class="f"><span id="pl3">Enquadramento</span><input type="range" id="pos3" min="0" max="100" value="35"></label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="step" id="passo-gerar">
+      <legend>8. Gerar</legend>
+      <div class="avisos" id="avisos" hidden><div class="b">Antes de gerar</div><ul id="avisos-lista"></ul></div>
+      <p class="lembra">Confirma as datas, o prazo e a lista do que está incluído com quem gere a oportunidade.</p>
+      <div class="acoes">
+        <button class="go b" id="gerar" type="button" disabled>Gerar reel</button>
+        <button class="sec" id="guardar-ficha" type="button">Guardar ficha</button>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barra"><i id="barrai"></i></div>
+      <p id="estado" role="status">A carregar letras, logótipos e fotos do exemplo.</p>
+      <button class="save b" id="guardar" type="button" hidden>Descarregar MP4</button>
+    </fieldset>
+    <p class="fix">Não mudam de reel para reel: Agora, arrisca. Agora, vai. E se fosses tu? LINK NA BIO e agoraaveiro.org.</p>
+  </form>
+
+  <div class="view">
+    <div class="phone">
+      <canvas id="cv" width="1080" height="1920" role="img" aria-label="Antevisão do reel"></canvas>
+      <video id="vd" controls loop playsinline muted hidden></video>
+    </div>
+    <small id="legenda">Antevisão</small>
+    <div class="cenas" role="group" aria-label="Cenas do reel" id="cenas">
+      <button type="button" data-i="0" aria-pressed="true">1<br>Gancho</button>
+      <button type="button" data-i="1" aria-pressed="false">2<br>Factos</button>
+      <button type="button" data-i="2" aria-pressed="false">3<br>O que fazes</button>
+      <button type="button" data-i="3" aria-pressed="false">4<br>Incluído</button>
+      <button type="button" data-i="4" aria-pressed="false">5<br>Chamada</button>
+      <button type="button" data-i="5" aria-pressed="false">6<br>Fecho</button>
+    </div>
+    <button type="button" class="play" id="play">Reproduzir</button>
+  </div>
+</section>
+
+<style>
+.diag{margin-top:32px}
+.diag summary{cursor:pointer;color:var(--mute);font-size:15px}
+.diag pre{background:var(--soft);border-radius:8px;padding:14px;white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,Consolas,monospace;margin:10px 0}
+.diag button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:10px 14px;min-height:44px}
+</style>
+<details class="diag">
+  <summary>Diagnóstico, para quando algo falha</summary>
+  <pre id="diag">Ainda sem dados. Gera um reel primeiro.</pre>
+  <button type="button" id="copiar">Copiar diagnóstico</button>
+</details>
+
+</main>
+<script async src="lib/mp4-muxer.js"></script>
+<script>
+"use strict";
+// ---------------------------------------------------------------- constantes
+const W = 1080, H = 1920, FPS = 30;
+const T = [0, 3.7, 7.4, 11.5, 15.0, 18.6, 21.5];          // início de cada cena e fim
+const DUR = T[6], N = Math.round(DUR * FPS), BAR0 = 2.3;
+const PV = [3.3, 6.9, 10.9, 14.6, 18.2, 20.6];            // instante mostrado na antevisão de cada cena
+const RED = "#CB2A34", DARK = "#2C2E31", WHITE = "#FFFFFF", GREY = "#D9D9D9";
+const MX = 84, X1 = 996, AVEIRO = [40.6405, -8.6538];
+// Textos da identidade, iguais em todos os reels da rubrica
+const TXT = { chip: "VOLUNTARIADO INTERNACIONAL", ganchos: ["arrisca", "vai"], lab3a: "O QUE VAIS FAZER", lab3b: "PARA QUEM", lab4: "INCLUÍDO NO PROGRAMA", pergunta: ["E se", "fosses tu?"], prazoLab: "Candidaturas até", botao: "LINK NA BIO", site: "agoraaveiro.org" };
+// Logótipos da Agora Aveiro e fotos do exemplo. A letra Avenir não vai com a página (ver loadFonts).
+const FILES = { logoW: "img/agora_branco.png", logoC: "img/agora_cor.png", ex: ["exemplo/viena_1.jpg", "exemplo/viena_2.jpg", "exemplo/viena_3.jpg"] };
+const ZOOM = [[1.14, 1.04], [1.14, 1.05], [1.05, 1.15]], ZOOM_EX = [[1.14, 1.04], [1.26, 1.17], [1.05, 1.15]];
+const FB = "AgoraBlack, 'Arial Black', Arial, sans-serif", FR = "AgoraText, 'Segoe UI', Arial, sans-serif";
+const CAMPOS = ["cidade", "pais", "coords", "duracao", "datas", "titulo", "pontos", "idades", "frase", "incluido", "programa", "prazo", "cred1", "cred2", "cred3", "pos1", "pos2", "pos3"];
+
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d", { alpha: false, willReadFrequently: true });
+const S = { photos: [null, null, null], logoW: null, logoC: null, blob: null, url: null, busy: false, ready: false, downloads: null, fontsOk: false, t: PV[0], play: 0, video: false, diag: null };
+const EX = {};                       // valores do exemplo, lidos do formulário ao abrir
+let C = null, L = null;              // ficha lida do formulário e medidas calculadas
+
+// ---------------------------------------------------------------- utilitários
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const prog = (t, t0, d) => clamp((t - t0) / d);
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eIO = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = (x, s = 1.9) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+const tick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+function haversine(p, q) {
+  const R = 6371, a = p[0] * Math.PI / 180, b = q[0] * Math.PI / 180, dl = (q[1] - p[1]) * Math.PI / 180;
+  const x = Math.pow(Math.sin((b - a) / 2), 2) + Math.cos(a) * Math.cos(b) * Math.pow(Math.sin(dl / 2), 2);
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+function setEstado(txt, cls) { const e = $("estado"); e.textContent = txt; e.className = cls || ""; }
+function setBarra(p) { $("barrai").style.width = Math.round(p * 100) + "%"; $("barra").setAttribute("aria-valuenow", String(Math.round(p * 100))); }
+
+// A letra Avenir é paga e não vai com a página. Ordem: instalada no computador, guardada neste navegador, pedida à pessoa.
+// Cada letra é confirmada pela largura de uma frase de amostra, para não entrar outra letra com o mesmo nome.
+const LETRAS = {
+  black: { fam: "AgoraBlack", ref: 1088.5, nome: "AvenirLTStd-Black.otf", local: ["Avenir LT Std 95 Black", "AvenirLTStd-Black"] },
+  text: { fam: "AgoraText", ref: 1045.5, nome: "AvenirNextLTPro-Regular.otf", local: ["Avenir Next LT Pro", "Avenir Next LT Pro Regular", "AvenirNextLTPro-Regular"] }
+};
+const tem = { black: false, text: false };
+async function experimenta(k, fonte) {
+  const d = LETRAS[k]; let f;
+  try { f = new FontFace(d.fam, fonte); await f.load(); } catch (e) { return false; }
+  document.fonts.add(f); ctx.font = "100px '" + d.fam + "'";
+  const ok = Math.abs(ctx.measureText("Hamburgefonstiv 0123").width - d.ref) / d.ref < 0.003;
+  if (!ok) document.fonts.delete(f);
+  return ok;
+}
+function bd() { return new Promise((ok, no) => { const r = indexedDB.open("agora-gerador", 1); r.onupgradeneeded = () => r.result.createObjectStore("letras"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function bdLer(k) { try { const db = await bd(); return await new Promise((ok, no) => { const q = db.transaction("letras").objectStore("letras").get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => no(q.error); }); } catch (e) { return null; } }
+async function bdGuardar(k, v) { try { const db = await bd(); await new Promise((ok, no) => { const tx = db.transaction("letras", "readwrite"); tx.objectStore("letras").put(v, k); tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); }); return true; } catch (e) { return false; } }
+async function loadFonts() {
+  for (const k of ["black", "text"]) {
+    for (const n of LETRAS[k].local) { if (await experimenta(k, "local('" + n + "')")) { tem[k] = true; break; } }
+    if (!tem[k]) { const buf = await bdLer(k); if (buf && await experimenta(k, buf.slice(0))) tem[k] = true; }
+  }
+  return tem.black && tem.text;
+}
+function estadoInicial() {
+  $("letras").hidden = S.fontsOk;
+  if (!S.logoW || !S.logoC) { setEstado("Os logótipos da Agora não carregaram. Recarrega a página.", "err"); $("gerar").disabled = true; }
+  else if (!S.fontsOk) { setEstado("Falta a letra Avenir. Segue os dois passos no topo da página.", "err"); $("gerar").disabled = true; }
+  else { $("gerar").disabled = false; setEstado("Pronto. Revê as cenas na antevisão e carrega em Gerar reel."); }
+}
+async function escolherLetras(files) {
+  let estranhos = 0, guardou = true;
+  for (const f of files) {
+    let serve = false; const buf = await f.arrayBuffer();
+    for (const k of ["black", "text"]) if (!tem[k] && await experimenta(k, buf.slice(0))) { tem[k] = true; serve = true; if (!await bdGuardar(k, buf)) guardou = false; break; }
+    if (!serve) estranhos++;
+  }
+  S.fontsOk = tem.black && tem.text;
+  const falta = ["black", "text"].filter(k => !tem[k]).map(k => LETRAS[k].nome);
+  $("letras-estado").textContent = S.fontsOk ? "Letra carregada." : (estranhos ? "Há ficheiros que não são os da letra da Agora. " : "") + "Ainda falta: " + falta.join(" e ") + ".";
+  if (S.ready && !S.busy) { estadoInicial(); C = ler(); medir(); frame(S.t); marcarCena(S.t); mostrarAvisos(); if (S.fontsOk && !guardou) setEstado("Pronto. Este navegador não deixou guardar a letra, por isso vai pedir os ficheiros outra vez na próxima visita."); }
+}
+function loadImg(src) {
+  return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("imagem " + src)); i.src = src; });
+}
+// Abre uma foto e reduz as muito grandes ao tamanho de trabalho, para o desenho ser rápido e nítido.
+async function abrirFoto(blob) {
+  let bm = await createImageBitmap(blob); const w0 = bm.width, h0 = bm.height;
+  const s = Math.max(W / w0, H / h0) * 1.3;
+  if (s < 0.98) {
+    try { const r = await createImageBitmap(bm, { resizeWidth: Math.round(w0 * s), resizeHeight: Math.round(h0 * s), resizeQuality: "high" }); bm.close(); bm = r; } catch (e) { /* fica a original */ }
+  }
+  return { img: bm, w0, h0 };
+}
+
+// ---------------------------------------------------------------- ficha
+const limpo = s => String(s).trim().replace(/\s+/g, " ");
+const val = id => limpo($(id).value);
+function linhas(id, max) {
+  const all = $(id).value.split(/\r?\n/).map(limpo).filter(Boolean);
+  return { v: all.slice(0, max), extra: all.length > max };
+}
+// Devolve [lat, lon], null se estiver vazio, ou undefined se não se perceber.
+function lerCoords(s) {
+  s = String(s).trim(); if (!s) return null;
+  let m = s.match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) { const k = s.match(/^(-?\d+,\d+)\s*[;\s]\s*(-?\d+,\d+)$/); if (k) m = [0, k[1].replace(",", "."), k[2].replace(",", ".")]; }
+  if (!m) return undefined;
+  const la = +m[1], lo = +m[2];
+  return Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? [la, lo] : undefined;
+}
+function ler() {
+  const ti = linhas("titulo", 2), po = linhas("pontos", 2), fr = linhas("frase", 2), inc = linhas("incluido", 5);
+  const dur = val("duracao"), m = dur.match(/^(\d{1,3}) (.+)$/);
+  return {
+    cidade: val("cidade"), pais: val("pais"), coords: lerCoords($("coords").value),
+    duracao: dur, durNum: m ? m[1] : null, durUni: m ? m[2] : null, datas: val("datas").toLocaleUpperCase("pt-PT"),
+    titulo: ti.v, pontos: po.v, idades: val("idades"), frase: fr.v, incluido: inc.v, programa: val("programa"), prazo: val("prazo"),
+    cred: [val("cred1"), val("cred2"), val("cred3")], pos: [1, 2, 3].map(i => clamp(+$("pos" + i).value / 100)),
+    extra: { titulo: ti.extra, pontos: po.extra, frase: fr.extra, incluido: inc.extra }
+  };
+}
+
+// ---------------------------------------------------------------- medidas
+function setFont(size, black) { ctx.font = size + "px " + (black ? FB : FR); }
+function mw(str, size, black) { setFont(size, black); return ctx.measureText(str).width; }
+function trkW(str, size, sp) { setFont(size, true); let w = 0; for (const ch of str) w += ctx.measureText(ch).width + sp; return w; }
+// Encolhe o texto até caber em maxw, sem descer do tamanho mínimo legível; o que não couber fica registado em FORA.
+let FORA = [];
+function fit(texts, black, size, maxw, min, nome) {
+  texts = texts.filter(Boolean); let m = 0;
+  for (; ; size -= 2) { m = 0; for (const t of texts) m = Math.max(m, mw(t, size, black)); if (m <= maxw || size - 2 < min) break; }
+  if (m > maxw && nome) FORA.push(nome);
+  return size;
+}
+function fitTrk(str, size, sp, maxw, min, nome) {
+  while (trkW(str, size, sp) > maxw && size - 2 >= min) size -= 2;
+  if (trkW(str, size, sp) > maxw && nome) FORA.push(nome);
+  return size;
+}
+function medir() {
+  const c = C, l = {}; FORA = [];
+  l.words = TXT.ganchos.map(w => w + ".").concat([c.cidade ? c.cidade + "." : ""]);
+  l.ts = fit(["Agora,"].concat(l.words), true, 236, 900, 110, "nome da cidade");
+  l.commaX = MX + mw("Agora", l.ts, true);
+  l.sPais = fit([c.pais], false, 58, 900, 44, "país");
+  l.s2 = fit([c.duracao], true, 214, 860, 110, "duração");
+  l.uniX = c.durNum ? mw(c.durNum + " ", l.s2, true) : 0;
+  l.onde = c.cidade ? "em " + c.cidade + (c.pais ? ", " + c.pais : "") : "";
+  l.sOnde = fit([l.onde], false, 60, 900, 40, "cidade e país");
+  l.sDatas = fitTrk(c.datas, 34, 3, 850, 26, "datas");
+  l.km = c.coords ? Math.round(haversine(AVEIRO, c.coords)) : null;
+  l.sz3 = fit(c.titulo, true, 136, 860, 84, "título");
+  l.sPts = fit(c.pontos, false, 52, 850, 40, "pontos");
+  l.s3b = fit([c.idades], true, 128, 860, 84, "idades");
+  l.sq = fit(c.frase, false, 56, 890, 42, "frase de para quem");
+  l.s4 = fit(c.incluido.map(x => x + "."), true, 102, 860, 66, "lista do incluído");
+  l.sProg = fit([c.programa], false, 40, 850, 30, "programa");
+  l.sz5 = fit(TXT.pergunta, true, 176, 880, 100, "");
+  l.s5b = fit([c.prazo], true, 136, 880, 84, "prazo");
+  l.fora = FORA.slice();
+  l.btnW = Math.ceil(trkW(TXT.botao, 44, 2)) + 150;
+  l.siteW = mw(TXT.site, 38, false);
+  L = l;
+}
+
+// ---------------------------------------------------------------- desenho: peças
+function txt(str, size, black, x, base, color, op, dx, dy) {
+  if (!str || op <= 0.003) return;
+  setFont(size, black); ctx.globalAlpha = Math.min(1, op); ctx.fillStyle = color;
+  ctx.fillText(str, x + (dx || 0), base + (dy || 0)); ctx.globalAlpha = 1;
+}
+function enter(str, size, black, x, base, color, t, t0, dur, dyv) {
+  const p = prog(t, t0, dur === undefined ? 0.45 : dur); if (p <= 0) return;
+  txt(str, size, black, x, base, color, Math.min(1, p * 2), 0, (1 - eOut(p)) * (dyv === undefined ? 56 : dyv));
+}
+// Várias partes na mesma linha: [[texto, tamanho, black, cor], ...]
+function parts(list, x, base, op, dx, dy) {
+  if (op <= 0.003) return;
+  ctx.globalAlpha = Math.min(1, op); let cx = x + (dx || 0);
+  for (const [s, size, black, color] of list) { setFont(size, black); ctx.fillStyle = color; ctx.fillText(s, cx, base + (dy || 0)); cx += ctx.measureText(s).width; }
+  ctx.globalAlpha = 1;
+}
+function trk(str, size, x, base, sp, color, op, dy) {
+  if (!str || op <= 0.003) return;
+  setFont(size, true); ctx.globalAlpha = Math.min(1, op); ctx.fillStyle = color;
+  for (const ch of str) { ctx.fillText(ch, x, base + (dy || 0)); x += ctx.measureText(ch).width + sp; }
+  ctx.globalAlpha = 1;
+}
+function trkEnter(str, size, x, base, sp, color, t, t0, dur, dyv) {
+  const p = prog(t, t0, dur); if (p <= 0) return;
+  trk(str, size, x, base, sp, color, Math.min(1, p * 2), (1 - eOut(p)) * dyv);
+}
+function chip(str, size, x, y, padx, pady, op) {
+  if (!str || op <= 0.003) return;
+  const cap = Math.floor(Math.ceil(size * 0.756) * 0.74), w = Math.ceil(trkW(str, size, 3)) + 2 * padx - 3, h = cap + 2 * pady;
+  x = Math.round(x);
+  ctx.globalAlpha = Math.min(1, op); ctx.fillStyle = RED; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1;
+  trk(str, size, x + padx, y + pady + cap, 3, WHITE, op, 0);
+}
+function tri(x, y, size, color, op) {
+  if (op <= 0.003) return;
+  ctx.globalAlpha = Math.min(1, op); ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + size); ctx.lineTo(x + size * 0.9, y + size / 2); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+function logo(img, x, y, w, op) {
+  if (!img || op <= 0.003) return;
+  ctx.globalAlpha = Math.min(1, op); ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, x, y, w, img.height * w / img.width); ctx.globalAlpha = 1;
+}
+function arrow(x, y, op) {
+  ctx.save(); ctx.globalAlpha = Math.min(1, op); ctx.translate(x, y);
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 12; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(140, 20); ctx.lineTo(26, 134); ctx.moveTo(26, 62); ctx.lineTo(26, 134); ctx.lineTo(98, 134); ctx.stroke();
+  ctx.restore();
+}
+// Triângulo de play grande, em tom sobre tom, no canto inferior direito
+function deco(color, u) {
+  const d = 26 * Math.sin(u * 0.9);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(640 + d, 1340); ctx.lineTo(640 + d, 2140); ctx.lineTo(1330 + d, 1740); ctx.closePath(); ctx.fill();
+}
+// Triângulo de play a crescer da esquerda até cobrir o ecrã (s de 0 a 1); fn desenha o que aparece lá dentro
+function clipTri(s, fn) {
+  if (s <= 0) return;
+  ctx.save(); ctx.beginPath();
+  ctx.moveTo(-260, 960 - 2600 * s); ctx.lineTo(-260, 960 + 2600 * s); ctx.lineTo(-260 + 3900 * s, 960); ctx.closePath();
+  ctx.clip(); fn(); ctx.restore();
+}
+const fillRed = () => { ctx.fillStyle = RED; ctx.fillRect(0, 0, W, H); };
+// Escurecimento de cada foto, de cima para baixo, para o texto se ler
+const GRAD = [
+  [[0, .50], [1000, .62], [1400, .80], [1920, .55]],
+  [[0, .34], [780, .40], [1050, .92], [1500, .80], [1920, .55]],
+  [[0, .27], [1150, .32], [1480, .66], [1920, .50]]
+].map(st => { const g = ctx.createLinearGradient(0, 0, 0, H); for (const [y, f] of st) g.addColorStop(y / H, "rgba(0,0,0," + (1 - f).toFixed(3) + ")"); return g; });
+function photo(i, u) {
+  const P = S.photos[i];
+  if (!P) { ctx.fillStyle = DARK; ctx.fillRect(0, 0, W, H); deco("#383A3E", u * 4); return; }
+  const im = P.img, z = P.z[0] + (P.z[1] - P.z[0]) * clamp(u), s = Math.max(W / im.width, H / im.height) * z;
+  const w = im.width * s, h = im.height * s, pos = C.pos[i];
+  const fx = (h - H) >= (w - W) ? 0.5 : pos, fy = (h - H) >= (w - W) ? pos : 0.5;
+  ctx.imageSmoothingQuality = "medium";
+  ctx.drawImage(im, -(w - W) * fx, -(h - H) * fy, w, h);
+  ctx.fillStyle = GRAD[i]; ctx.fillRect(0, 0, W, H);
+}
+function credit(i, op) { if (S.photos[i] && C.cred[i]) txt("Foto: " + C.cred[i], 22, false, MX, 1490, WHITE, op); }
+// Barra de viagem, de Aveiro até à cidade
+const PAL = { photo: [WHITE, .38, WHITE, RED, WHITE], white: [DARK, .16, DARK, RED, DARK], red: [WHITE, .40, WHITE, WHITE, WHITE] };
+function bar(t, pal, op) {
+  if (op === undefined) op = 1; if (op <= 0) return;
+  const [tc, ta, fc, mk, lb] = PAL[pal], y = 230, p = clamp((t - BAR0) / (T[4] - BAR0)), xf = Math.floor(MX + (X1 - MX - 30) * p);
+  ctx.globalAlpha = ta * op; ctx.fillStyle = tc; ctx.fillRect(MX, y - 3, X1 - MX, 6);
+  ctx.globalAlpha = op; ctx.fillStyle = fc; ctx.fillRect(MX, y - 3, xf - MX, 6); ctx.globalAlpha = 1;
+  tri(xf - 2, y - 17, 34, mk, op);
+  trk("AVEIRO", 22, MX, y + 40, 3, lb, op * .95, 0);
+  const cu = C.cidade.toLocaleUpperCase("pt-PT");
+  trk(cu, 22, X1 - Math.ceil(trkW(cu, 22, 3)) + 3, y + 40, 3, lb, op * .95, 0);
+}
+
+// ---------------------------------------------------------------- desenho: cenas
+const SW = [0, 0.78, 1.56];
+function s1(t) {
+  ctx.fillStyle = DARK; ctx.fillRect(0, 0, W, H);
+  if (t >= 1.5) {
+    const u = t - 1.5;
+    clipTri(eIO(prog(u, 0, 0.55)), fillRed);
+    clipTri(eIO(prog(u, 0.14, 0.58)), () => photo(0, prog(t, 1.5, T[1] + 0.7 - 1.5)));
+  }
+  const b1 = 600, b2 = 600 + L.ts;
+  chip(TXT.chip, 27, MX, 318, 22, 14, 1);
+  logo(S.logoW, X1 - 176, 306, 176, 1);
+  txt("Agora", L.ts, true, MX, b1, WHITE, 1);
+  let hop = 0; for (const s of SW.slice(1)) if (t - s > 0 && t - s < 0.24) hop += Math.sin(Math.PI * prog(t, s, 0.24));
+  txt(",", L.ts, true, L.commaX, b1, RED, 1, 0, -22 * hop);
+  L.words.forEach((w, i) => {
+    const tin = SW[i], tout = i + 1 < SW.length ? SW[i + 1] : 1e9;
+    if (t < tin - 0.001 || t > tout + 0.10) return;
+    let op = 1, dy = 0;
+    if (i > 0) { const p = prog(t, tin + 0.07, 0.22); op = Math.min(1, p * 2.4); dy = (1 - eOut(p)) * 70; }
+    if (t > tout) { const q = prog(t, tout, 0.10); op *= (1 - q) * (1 - q); dy = -eOut(q) * 60; }
+    txt(w, L.ts, true, MX, b2, WHITE, op, 0, dy);
+  });
+  enter(C.pais, L.sPais, false, MX + 4, b2 + 92, WHITE, t, 2.35, 0.5, 40);
+  bar(t, "photo", prog(t, BAR0, 0.45));
+  credit(0, .6 * prog(t, 2.4, 0.5));
+}
+function s2(t) {
+  const t0 = T[1], ta = t0 + 0.36;
+  photo(1, prog(t, t0, 4.4));
+  logo(S.logoW, X1 - 176, 306, 176, 1);
+  const p = prog(t, ta, 0.42), n = C.durNum ? parseInt(C.durNum, 10) : 0;
+  const cur = C.durNum ? Math.max(1, Math.round(1 + (n - 1) * eOut(p))) : 0;
+  if (C.durNum && p > 0 && cur !== n) {
+    const op = Math.min(1, p * 2.4), dy = (1 - eOut(p)) * 60;
+    txt(String(cur), L.s2, true, MX, 540, WHITE, op, 0, dy);
+    txt(C.durUni, L.s2, true, MX + L.uniX, 540, WHITE, op, 0, dy);
+  } else enter(C.duracao, L.s2, true, MX, 540, WHITE, t, ta, 0.42, 60);
+  enter(L.onde, L.sOnde, false, MX + 4, 632, WHITE, t, ta + 0.16, 0.45, 50);
+  const pd = prog(t, ta + 0.34, 0.4);
+  if (pd > 0) chip(C.datas, L.sDatas, MX + 4 - (1 - eOut(pd)) * 60, 684, 24, 18, Math.min(1, pd * 2));
+  const pk = prog(t, ta + 0.56, 0.45);
+  if (L.km !== null && pk > 0) parts([["A ", 50, false, WHITE], [L.km + " km", 50, true, WHITE], [" de Aveiro", 50, false, WHITE]], MX + 4, 838, Math.min(1, pk * 2), 0, (1 - eOut(pk)) * 40);
+  bar(t, "photo"); credit(1, .6);
+}
+function s3(t) {
+  const t0 = T[2], ta = t0 + 0.34;
+  ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H);
+  deco("#F2F2F3", t - t0);
+  trkEnter(TXT.lab3a, 30, MX, 366, 4, RED, t, ta, 0.4, 30);
+  let y = 406;
+  C.titulo.forEach((x, i) => {
+    y += Math.floor(L.sz3 * 1.02);
+    const p = prog(t, ta + 0.10 + 0.10 * i, 0.45); if (p <= 0) return;
+    const list = [[x, L.sz3, true, DARK]];
+    if (i === C.titulo.length - 1 && !/[.!?]$/.test(x)) list.push([".", L.sz3, true, RED]);
+    parts(list, MX, y, Math.min(1, p * 2), 0, (1 - eOut(p)) * 56);
+  });
+  y += 34;
+  C.pontos.forEach((x, i) => {
+    y += 80; const tb = ta + 0.36 + 0.12 * i, p = prog(t, tb, 0.4); if (p <= 0) return;
+    tri(MX + 2 - (1 - eOut(p)) * 30, y - 36, 24, RED, Math.min(1, p * 2));
+    enter(x, L.sPts, false, MX + 48, y, DARK, t, tb, 0.4, 30);
+  });
+  y += 76;
+  const pl = prog(t, ta + 0.7, 0.5);
+  if (pl > 0) { ctx.fillStyle = GREY; ctx.fillRect(MX, y, Math.floor((X1 - MX) * eOut(pl)), 3); }
+  const tq = ta + 0.95; y += 92;
+  trkEnter(TXT.lab3b, 30, MX, y, 4, RED, t, tq, 0.4, 30);
+  y += 140; enter(C.idades, L.s3b, true, MX, y, DARK, t, tq + 0.10);
+  C.frase.forEach((x, i) => { y += i === 0 ? 84 : 68; enter(x, L.sq, false, MX + 2, y, DARK, t, tq + 0.24 + 0.1 * i, 0.4, 36); });
+  bar(t, "white");
+}
+function s4(t) {
+  const t0 = T[3], ta = t0 + 0.42;
+  photo(2, prog(t, t0, 4.2));
+  trkEnter(TXT.lab4, 30, MX, 350, 4, RED, t, ta, 0.4, 30);
+  let y = 372;
+  C.incluido.forEach((x, i) => {
+    y += 132; const p = prog(t, ta + 0.14 + 0.2 * i, 0.34); if (p <= 0) return;
+    parts([[x, L.s4, true, WHITE], [".", L.s4, true, RED]], MX, y, Math.min(1, p * 2.4), -(1 - eOut(p)) * 70, 0);
+  });
+  y += 104;
+  const p = prog(t, ta + 0.14 + 0.2 * C.incluido.length + 0.1, 0.45);
+  if (p > 0 && C.programa) { tri(MX + 2, y - 30, 24, RED, Math.min(1, p * 2)); txt(C.programa, L.sProg, false, MX + 44, y, WHITE, Math.min(1, p * 2) * .92); }
+  bar(t, "photo"); credit(2, .6);
+}
+function s5(t) {
+  const t0 = T[4], ta = t0 + 0.36;
+  fillRed(); deco("#BA232D", t - t0);
+  let y = 330;
+  TXT.pergunta.forEach((x, i) => { y += L.sz5; enter(x, L.sz5, true, MX, y, WHITE, t, ta + 0.12 * i, 0.45, 70); });
+  y += 150; enter(TXT.prazoLab, 56, false, MX + 4, y, WHITE, t, ta + 0.42, 0.4, 40);
+  y += 136; enter(C.prazo, L.s5b, true, MX, y, WHITE, t, ta + 0.52, 0.45, 50);
+  y += 70;
+  const p = prog(t, ta + 0.8, 0.4);
+  if (p > 0) {
+    const pulse = t > ta + 1.2 ? 1 + 0.035 * Math.sin((t - ta - 1.2) * 2 * Math.PI * 1.25) : 1;
+    const s = (0.86 + 0.14 * eBack(p)) * pulse, bw = L.btnW, bh = 118;
+    ctx.save(); ctx.globalAlpha = Math.min(1, p * 2.2);
+    ctx.translate(MX + bw / 2, y + bh / 2); ctx.scale(s, s); ctx.translate(-bw / 2, -bh / 2);
+    ctx.fillStyle = WHITE; ctx.fillRect(0, 0, bw, bh);
+    ctx.fillStyle = RED; ctx.beginPath(); ctx.moveTo(40, 42); ctx.lineTo(40, 76); ctx.lineTo(70.6, 59); ctx.closePath(); ctx.fill();
+    setFont(44, true); ctx.fillStyle = DARK; let x = 96;
+    for (const ch of TXT.botao) { ctx.fillText(ch, x, 71); x += ctx.measureText(ch).width + 2; }
+    ctx.restore();
+    const pa = prog(t, ta + 1.15, 0.4);
+    if (pa > 0) { const d = 9 * Math.sin((t - ta) * 2 * Math.PI * 1.25); arrow(MX + 10 - d, y + bh + 34 + d, pa * 2); }
+  }
+  bar(t, "red");
+}
+function s6(t) {
+  const t0 = T[5];
+  ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H);
+  const lh = S.logoC ? Math.round(S.logoC.height * 640 / S.logoC.width) : 280;
+  const p = prog(t, t0 + 0.30, 0.38);
+  if (p > 0 && S.logoC) { const s = 0.94 + 0.06 * eOut(p), w = 640 * s; logo(S.logoC, (W - w) / 2, 900 - lh * s / 2, w, p * 1.6); }   // só escala uniforme e opacidade
+  txt(TXT.site, 38, false, (W - L.siteW) / 2, 900 + lh / 2 + 96, DARK, .9 * prog(t, t0 + 0.75, 0.4));
+}
+const SC = [s1, s2, s3, s4, s5, s6];
+const TR = [null, ["playred", 0.66], ["push", 0.5], ["playred", 0.66], ["play", 0.6], ["play", 0.6]];
+function frame(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+  let k = 0; for (let i = 0; i < 6; i++) if (T[i] <= t + 1e-9) k = i;
+  const tr = TR[k];
+  if (!tr || t - T[k] >= tr[1]) { SC[k](t); return; }
+  const u = (t - T[k]) / tr[1];
+  SC[k - 1](t);
+  if (tr[0] === "playred") { clipTri(eIO(clamp(u / 0.82)), fillRed); clipTri(eIO(clamp((u - 0.2) / 0.8)), () => SC[k](t)); }
+  else if (tr[0] === "play") clipTri(eIO(u), () => SC[k](t));
+  else {
+    const off = Math.round(H * (1 - eOut(u)));
+    if (off < H) { ctx.save(); ctx.beginPath(); ctx.rect(0, off, W, H - off); ctx.clip(); ctx.translate(0, off); SC[k](t); ctx.restore(); }
+  }
+}
+
+// ---------------------------------------------------------------- avisos
+const igual = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const enumera = a => a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : String(a[0]);
+const fotosTxt = a => (a.length > 1 ? "fotos " : "foto ") + enumera(a);
+function avisos() {
+  const c = C, a = [], falta = [];
+  if (!S.fontsOk || !S.logoW || !S.logoC) a.push(S.fontsOk ? "Os logótipos da Agora não carregaram. Recarrega a página; sem eles o reel não é gerado." : "Falta a letra Avenir. Sem ela o reel não é gerado. Segue os dois passos no topo da página.");
+  if (!c.cidade) falta.push("cidade"); if (!c.pais) falta.push("país"); if (!c.duracao) falta.push("duração"); if (!c.datas) falta.push("datas");
+  if (!c.titulo.length) falta.push("o que vais fazer"); if (!c.idades) falta.push("idades"); if (!c.incluido.length) falta.push("o que está incluído"); if (!c.prazo) falta.push("prazo");
+  if (falta.length) a.push("Falta preencher: " + enumera(falta) + ".");
+  if (c.duracao && !c.durNum) a.push("A duração não começa por um número. Aparece como está escrita, sem contagem.");
+  if (c.coords === undefined) a.push("Não percebi as coordenadas. Copia do Google Maps os dois números, por exemplo 48.2082, 16.3738.");
+  else if (c.coords === null) a.push("Sem coordenadas, a linha da distância a Aveiro não aparece.");
+  const sem = [0, 1, 2].filter(i => !S.photos[i]).map(i => i + 1);
+  if (sem.length) a.push((sem.length > 1 ? "Faltam as " : "Falta a ") + fotosTxt(sem) + ". Sem foto, a cena fica com fundo cinzento.");
+  const peq = [0, 1, 2].filter(i => S.photos[i] && (S.photos[i].w0 < 1000 || S.photos[i].h0 < 1700)).map(i => i + 1);
+  if (peq.length) a.push("Imagem pequena, pode ficar desfocada: " + fotosTxt(peq) + ".");
+  const semc = [0, 1, 2].filter(i => S.photos[i] && !c.cred[i]).map(i => i + 1);
+  if (semc.length) a.push("Falta o crédito: " + fotosTxt(semc) + ".");
+  const mais = []; if (c.extra.titulo) mais.push("título"); if (c.extra.pontos) mais.push("pontos"); if (c.extra.frase) mais.push("frase de para quem"); if (c.extra.incluido) mais.push("lista do incluído");
+  if (mais.length) a.push("Há linhas a mais que não entram no reel: " + enumera(mais) + ".");
+  if (L.fora.length) a.push("Texto demasiado comprido, sai do ecrã: " + enumera(L.fora) + ". Encurta.");
+  const enc = [], e = (cond, nome) => { if (cond && !L.fora.includes(nome)) enc.push(nome); };
+  e(L.ts < 180, "nome da cidade"); e(L.sPais < 58, "país"); e(L.sOnde < 60, "cidade e país"); e(L.s2 < 170, "duração"); e(L.sDatas < 34, "datas");
+  e(L.sz3 < 110, "título"); e(L.sPts < 52, "pontos"); e(L.s3b < 104, "idades"); e(L.sq < 50, "frase de para quem");
+  e(L.s4 < 84, "lista do incluído"); e(L.sProg < 40, "programa"); e(L.s5b < 110, "prazo");
+  if (enc.length) a.push("Texto comprido, ficou mais pequeno para caber: " + enumera(enc) + ". Confirma na antevisão.");
+  if (c.cidade && c.cidade !== limpo(EX.cidade)) {
+    const ex = [], lx = k => EX[k].split(/\r?\n/).map(limpo).filter(Boolean);
+    if (c.pais && c.pais === limpo(EX.pais)) ex.push("país"); if (c.datas && c.datas === limpo(EX.datas).toLocaleUpperCase("pt-PT")) ex.push("datas");
+    if (c.prazo && c.prazo === limpo(EX.prazo)) ex.push("prazo"); if (c.titulo.length && igual(c.titulo, lx("titulo"))) ex.push("o que vais fazer");
+    if (c.frase.length && igual(c.frase, lx("frase"))) ex.push("frase de para quem"); if ($("coords").value.trim() && $("coords").value.trim() === EX.coords.trim()) ex.push("coordenadas");
+    const fx = [0, 1, 2].filter(i => S.photos[i] && S.photos[i].exemplo).map(i => i + 1); if (fx.length) ex.push(fotosTxt(fx));
+    if (ex.length) a.push("Ainda tens dados do exemplo de Viena: " + ex.join(", ") + ".");
+  }
+  return a;
+}
+function mostrarAvisos() {
+  const a = avisos(), ul = $("avisos-lista"); ul.textContent = "";
+  for (const s of a) { const li = document.createElement("li"); li.textContent = s; ul.appendChild(li); }
+  $("avisos").hidden = a.length === 0;
+  const exemplo = val("cidade") === limpo(EX.cidade) && [0, 1, 2].every(i => S.photos[i] && S.photos[i].exemplo);
+  $("aviso-exemplo").textContent = exemplo ? "Está carregado o exemplo de Viena. Para outra oportunidade, troca os dados e as três fotos." : "Ficha em edição. Guarda a ficha para a poderes abrir mais tarde.";
+}
+
+// ---------------------------------------------------------------- antevisão
+function marcarCena(t) {
+  let k = 0; for (let i = 0; i < 6; i++) if (T[i] <= t + 1e-9) k = i;
+  document.querySelectorAll("#cenas button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === k)));
+  if (!S.busy && !S.video) $("legenda").textContent = "Antevisão da cena " + (k + 1);
+}
+function pararAnim() { if (S.play) cancelAnimationFrame(S.play); S.play = 0; if (!S.video) $("play").textContent = "Reproduzir"; }
+function mostrar(t) {
+  if (S.busy || !S.ready) return;
+  pararAnim(); S.t = t;
+  if (S.video) { const v = $("vd"); v.pause(); try { v.currentTime = Math.min(t, DUR - 0.05); } catch (e) { /* segue */ } }
+  else frame(t);
+  marcarCena(t);
+}
+function tocar() {
+  if (S.busy || !S.ready) return;
+  if (S.video) { const v = $("vd"); try { v.currentTime = 0; } catch (e) { /* segue */ } v.play().catch(() => {}); return; }
+  if (S.play) { pararAnim(); return; }
+  const t0 = performance.now(); $("play").textContent = "Parar";
+  const step = now => {
+    const t = (now - t0) / 1000;
+    if (t >= DUR) { pararAnim(); S.t = PV[5]; frame(S.t); marcarCena(S.t); return; }
+    S.t = t; frame(t); marcarCena(t); S.play = requestAnimationFrame(step);
+  };
+  S.play = requestAnimationFrame(step);
+}
+// A ficha mudou: o vídeo gerado deixa de valer.
+function invalidar() {
+  if (!S.blob && !S.video) return;
+  const v = $("vd"); v.pause(); v.hidden = true; v.removeAttribute("src"); v.load(); $("cv").hidden = false;
+  if (S.url) URL.revokeObjectURL(S.url);
+  S.blob = null; S.url = null; S.video = false; $("guardar").hidden = true; $("play").textContent = "Reproduzir"; setBarra(0);
+  setEstado("A ficha mudou. Gera outra vez para descarregar.");
+}
+function refrescar(t) {
+  if (!S.ready || S.busy) return;
+  C = ler(); medir(); invalidar(); pararAnim();
+  if (t !== undefined) S.t = t;
+  frame(S.t); marcarCena(S.t); mostrarAvisos();
+}
+function infoFoto(i) {
+  const P = S.photos[i], el = $("fi" + (i + 1)), pl = $("pl" + (i + 1));
+  if (!P) { el.textContent = "Sem foto."; pl.textContent = "Enquadramento"; return; }
+  el.textContent = (P.exemplo ? "Foto do exemplo de Viena, " : "Foto carregada, ") + P.w0 + " x " + P.h0 + " px.";
+  const s = Math.max(W / P.img.width, H / P.img.height) * P.z[0];
+  pl.textContent = (P.img.height * s - H) >= (P.img.width * s - W) ? "Enquadramento, de cima para baixo" : "Enquadramento, da esquerda para a direita";
+}
+async function carregarExemplo(i) {
+  try { const b = await (await fetch(FILES.ex[i])).blob(); const P = await abrirFoto(b); S.photos[i] = Object.assign(P, { z: ZOOM_EX[i], exemplo: true }); }
+  catch (e) { S.photos[i] = null; }
+  infoFoto(i);
+}
+
+// ---------------------------------------------------------------- vídeo
+// Converte o ecrã (RGB) para I420 em BT.709 de gama limitada, o formato mais compatível com leitores e redes sociais.
+const I420 = new Uint8Array(W * H * 3 / 2);
+function toI420(px) {
+  const ySize = W * H, row = W * 4; let ui = ySize, vi = ySize + (ySize >> 2);
+  for (let j = 0; j < H; j += 2) {
+    let p = j * row, q = p + row, y0 = j * W, y1 = y0 + W;
+    for (let i = 0; i < W; i += 2) {
+      const r0 = px[p], g0 = px[p + 1], b0 = px[p + 2], r1 = px[p + 4], g1 = px[p + 5], b1 = px[p + 6];
+      const r2 = px[q], g2 = px[q + 1], b2 = px[q + 2], r3 = px[q + 4], g3 = px[q + 5], b3 = px[q + 6];
+      I420[y0++] = (11966 * r0 + 40254 * g0 + 4064 * b0 + 1081344) >> 16;
+      I420[y0++] = (11966 * r1 + 40254 * g1 + 4064 * b1 + 1081344) >> 16;
+      I420[y1++] = (11966 * r2 + 40254 * g2 + 4064 * b2 + 1081344) >> 16;
+      I420[y1++] = (11966 * r3 + 40254 * g3 + 4064 * b3 + 1081344) >> 16;
+      const r = (r0 + r1 + r2 + r3) >> 2, g = (g0 + g1 + g2 + g3) >> 2, b = (b0 + b1 + b2 + b3) >> 2;
+      I420[ui++] = (-6595 * r - 22189 * g + 28784 * b + 8421376) >> 16;
+      I420[vi++] = (28784 * r - 26145 * g - 2639 * b + 8421376) >> 16;
+      p += 8; q += 8;
+    }
+  }
+  return I420;
+}
+function makeFrame(i, direct) {
+  const init = { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) };
+  if (direct) return new VideoFrame(cv, init);
+  const data = toI420(ctx.getImageData(0, 0, W, H).data);
+  return new VideoFrame(data, Object.assign(init, { format: "I420", codedWidth: W, codedHeight: H, colorSpace: { primaries: "bt709", transfer: "bt709", matrix: "bt709", fullRange: false } }));
+}
+async function pickConfig() {
+  const codecs = ["avc1.64002a", "avc1.640028", "avc1.4d002a", "avc1.4d0028", "avc1.42e02a", "avc1.42002a", "avc1.42e028"];
+  for (const codec of codecs) {
+    const cfg = { codec, width: W, height: H, bitrate: 8000000, framerate: FPS, avc: { format: "avc" }, latencyMode: "quality" };
+    try { const r = await VideoEncoder.isConfigSupported(cfg); if (r && r.supported) return cfg; } catch (e) { /* tenta o seguinte */ }
+  }
+  return null;
+}
+function trancar(on) {
+  document.querySelectorAll("#ficha fieldset:not(#passo-gerar)").forEach(f => { f.disabled = on; });
+  for (const id of ["zero", "repor", "abrir", "guardar-ficha", "play", "gerar"]) $(id).disabled = on;
+  document.querySelectorAll("#cenas button").forEach(b => { b.disabled = on; });
+}
+async function gerar() {
+  if (S.busy || !S.ready) return;
+  C = ler(); medir(); invalidar(); pararAnim(); mostrarAvisos();
+  if (!S.fontsOk || !S.logoW || !S.logoC) { estadoInicial(); return; }
+  if (!C.cidade) { setEstado("Falta a cidade.", "err"); return; }
+  S.busy = true; trancar(true); $("guardar").hidden = true; setBarra(0); setEstado("A gerar o reel. Costuma demorar menos de um minuto.");
+  const t0 = performance.now();
+  const d = { navegador: navigator.userAgent, cidade: C.cidade, fotos: S.photos.map(P => P ? P.w0 + "x" + P.h0 + (P.exemplo ? " (exemplo)" : "") : "sem foto").join(", "), letras: "Avenir", logotipos: "ok", duracao_s: DUR };
+  try {
+    if (typeof Mp4Muxer === "undefined") throw new Error("A biblioteca de vídeo não carregou. Confirma a ligação à internet e recarrega a página.");
+    if (!("VideoEncoder" in window) || !("VideoFrame" in window)) throw new Error("Este navegador não tem o codificador de vídeo. Usa o Chrome ou o Edge num computador.");
+    const cfg = await pickConfig();
+    if (!cfg) throw new Error("Este navegador não consegue codificar MP4 (H.264) a 1080 x 1920.");
+    d.codec = cfg.codec;
+    const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: "avc", width: W, height: H, frameRate: FPS }, fastStart: "in-memory", firstTimestampBehavior: "offset" });
+    let err = null, out = 0;
+    const enc = new VideoEncoder({ output: (chunk, meta) => { muxer.addVideoChunk(chunk, meta); out++; }, error: e => { err = e; } });
+    enc.configure(cfg);
+    let direct = false;
+    for (let i = 0; i < N; i++) {
+      frame(i / FPS);
+      let vf;
+      try { vf = makeFrame(i, direct); } catch (e) { if (direct) throw e; direct = true; vf = makeFrame(i, true); }
+      enc.encode(vf, { keyFrame: i % FPS === 0 }); vf.close();
+      if (err) throw err;
+      while (enc.encodeQueueSize > 6) await tick();
+      if (i % 3 === 0) { setBarra(i / N); $("legenda").textContent = "A gerar, " + Math.round(100 * i / N) + " por cento"; await tick(); }
+    }
+    await enc.flush(); if (err) throw err; enc.close(); muxer.finalize();
+    const blob = new Blob([muxer.target.buffer], { type: "video/mp4" });
+    S.blob = blob; S.url = URL.createObjectURL(blob); S.video = true;
+    const ms = Math.round(performance.now() - t0);
+    Object.assign(d, { cor: direct ? "gama completa, direta do ecrã" : "BT.709 de gama limitada", resultado: "ok", frames: out + " de " + N, tamanho_mb: (blob.size / 1048576).toFixed(1), tempo_s: (ms / 1000).toFixed(1), velocidade: (N / (ms / 1000)).toFixed(1) + " frames por segundo" });
+    const v = $("vd"); v.src = S.url; v.hidden = false; $("cv").hidden = true; v.play().catch(() => {});
+    $("legenda").textContent = "Reel gerado, " + (blob.size / 1048576).toFixed(1) + " MB, sem som";
+    $("play").textContent = "Ver do princípio";
+    setBarra(1); setEstado("Reel pronto. Vê do princípio ao fim antes de descarregar.", "ok");
+    $("guardar").hidden = false;
+  } catch (e) {
+    d.resultado = "falhou"; d.erro = String(e && e.message || e);
+    S.video = false; S.blob = null; setEstado("Não foi possível gerar: " + d.erro, "err"); $("legenda").textContent = "Sem vídeo";
+  }
+  S.diag = d; $("diag").textContent = Object.keys(d).map(k => k + ": " + d[k]).join("\n");
+  S.busy = false; trancar(false);
+  if (!S.video) { frame(S.t); marcarCena(S.t); }
+}
+
+// ---------------------------------------------------------------- ficheiros
+function nomeBase() {
+  const dt = new Date(), ymd = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+  const cid = (val("cidade") || "cidade").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  return [ymd, cid];
+}
+async function entregar(nome, blob) {
+  if (S.downloads) {
+    try { await S.downloads.save({ filename: nome, data: blob }); setEstado("Ficheiro entregue para descarregar: " + nome, "ok"); }
+    catch (e) {
+      const c = e && e.code;
+      setEstado(c === "declined" ? "Descarga cancelada." : c === "rate_limited" ? "Já há um pedido de descarga aberto. Tenta outra vez daqui a pouco." : "Esta vista não deixa descarregar o ficheiro. Abre a página no Chrome do computador.", c === "declined" ? "" : "err");
+    }
+    return;
+  }
+  try {
+    const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setEstado("Ficheiro descarregado: " + nome + ". Vê na pasta de transferências.", "ok");
+  } catch (e) { setEstado("Não foi possível descarregar o ficheiro.", "err"); }
+}
+function guardarVideo() { if (!S.blob) return; const [ymd, cid] = nomeBase(); entregar(ymd + "_Reel_Agora_" + cid + "_sem_som.mp4", S.blob); }
+function guardarFicha() {
+  const o = { tipo: "Ficha do reel Agora, cidade", versao: 1 };
+  for (const id of CAMPOS) o[id] = $(id).value;
+  const [ymd, cid] = nomeBase();
+  entregar(ymd + "_Ficha_Agora_" + cid + ".json", new Blob([JSON.stringify(o, null, 2)], { type: "application/json" }));
+}
+function aplicar(o) { for (const id of CAMPOS) if (typeof o[id] === "string" || typeof o[id] === "number") $(id).value = String(o[id]); }
+async function abrirFicha(file) {
+  try {
+    const o = JSON.parse(await file.text());
+    if (!o || typeof o !== "object" || typeof o.cidade !== "string") throw new Error("formato");
+    aplicar(o); limparFotos(); refrescar(PV[0]);
+    setEstado("Ficha aberta: " + (val("cidade") || "sem cidade") + ". As fotos não vêm na ficha, escolhe as três outra vez.", "ok");
+  } catch (e) { setEstado("Esse ficheiro não é uma ficha deste gerador.", "err"); }
+}
+function limparFotos() { for (let i = 0; i < 3; i++) { S.photos[i] = null; $("foto" + (i + 1)).value = ""; infoFoto(i); } }
+function comecarDoZero() {
+  for (const id of CAMPOS) { if (id === "incluido" || id === "programa") continue; $(id).value = id.startsWith("pos") ? "50" : ""; }
+  limparFotos(); refrescar(PV[0]);
+  setEstado("Ficha limpa. Ficaram a lista do incluído e o programa, que costumam repetir. Confirma os dois.");
+  $("cidade").focus();
+}
+async function reporExemplo() {
+  for (const id of CAMPOS) $(id).value = EX[id];
+  for (let i = 0; i < 3; i++) $("foto" + (i + 1)).value = "";
+  await Promise.all([0, 1, 2].map(carregarExemplo));
+  refrescar(PV[0]); setEstado("Exemplo de Viena reposto.");
+}
+
+// ---------------------------------------------------------------- arranque
+for (const id of CAMPOS) EX[id] = $(id).value;
+$("ficha").addEventListener("submit", ev => ev.preventDefault());
+$("ficha").addEventListener("input", ev => {
+  if (ev.target.type === "file") return;
+  const el = ev.target.closest("[data-t]"); refrescar(el ? +el.dataset.t : undefined);
+});
+$("ficha").addEventListener("focusin", ev => {
+  if (S.video || S.busy || !S.ready) return;
+  const el = ev.target.closest("[data-t]"); if (el && +el.dataset.t !== S.t) mostrar(+el.dataset.t);
+});
+for (let i = 0; i < 3; i++) $("foto" + (i + 1)).addEventListener("change", async ev => {
+  const f = ev.target.files && ev.target.files[0]; if (!f) return;
+  try { const P = await abrirFoto(f); S.photos[i] = Object.assign(P, { z: ZOOM[i], exemplo: false }); $("pos" + (i + 1)).value = "50"; infoFoto(i); }
+  catch (e) { $("fi" + (i + 1)).textContent = "Não consegui abrir essa imagem. Experimenta um JPG ou PNG."; ev.target.value = ""; return; }
+  refrescar([PV[0], PV[1], PV[3]][i]);
+});
+document.querySelectorAll("#cenas button").forEach(b => b.addEventListener("click", () => mostrar(PV[+b.dataset.i])));
+$("play").addEventListener("click", tocar);
+$("gerar").addEventListener("click", gerar);
+$("guardar").addEventListener("click", guardarVideo);
+$("guardar-ficha").addEventListener("click", guardarFicha);
+$("zero").addEventListener("click", comecarDoZero);
+$("repor").addEventListener("click", reporExemplo);
+$("abrir").addEventListener("click", () => $("abrir-ficheiro").click());
+$("abrir-ficheiro").addEventListener("change", ev => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (f) abrirFicha(f); });
+$("copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("diag").textContent); $("copiar").textContent = "Copiado"; }
+  catch (e) { $("copiar").textContent = "Seleciona o texto e copia à mão"; }
+});
+$("letras-ficheiros").addEventListener("change", ev => { const fs = Array.from(ev.target.files || []); ev.target.value = ""; if (fs.length) escolherLetras(fs); });
+(async () => {
+  trancar(true);
+  S.fontsOk = await loadFonts();
+  const [a, b] = await Promise.all([loadImg(FILES.logoW).catch(() => null), loadImg(FILES.logoC).catch(() => null), carregarExemplo(0), carregarExemplo(1), carregarExemplo(2)]);
+  S.logoW = a; S.logoC = b; S.ready = true; trancar(false);
+  C = ler(); medir(); frame(S.t); marcarCena(S.t); mostrarAvisos();
+  estadoInicial();
+})();
+</script>
+</body>
+</html>
